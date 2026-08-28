@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圓屋 管理職研修 — 売れる仕組みをつくる</title>
+<style>
+  :root{
+    --ink:#18170f; --sub:#736f60; --line:#e6e2d6; --bg:#efece2; --card:#f5f3ea; --tint:#efece0;
+    --g1:#0f4c81; --g2:#e08a2c; --g3:#d94f30;
+    --grad:linear-gradient(120deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);
+    --sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",YuGothic,"Noto Sans JP",sans-serif;
+    --en:"Helvetica Neue",Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:var(--bg);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #deck{width:1280px;height:720px;position:relative;transform-origin:center center;flex:0 0 auto}
+  .slide{position:absolute;inset:0;background:#fff;border-radius:14px;overflow:hidden;
+    opacity:0;visibility:hidden;pointer-events:none;
+    box-shadow:0 30px 80px rgba(20,20,20,.14),0 4px 14px rgba(20,20,20,.06);
+    padding:60px 76px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+  .slide.top{justify-content:flex-start;padding-top:56px}
+  .slide.is-active{opacity:1;visibility:visible;pointer-events:auto}
+  .slide [data-anim]{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.75,.2,1),transform .7s cubic-bezier(.2,.75,.2,1);transition-delay:calc(var(--d,0)*1ms)}
+  .slide.is-active [data-anim]{opacity:1;transform:none}
+  .slide [data-anim="scale"]{transform:scale(.93)}
+  .slide.is-active [data-anim="scale"]{transform:none}
+
+  .group{width:100%;display:flex;flex-direction:column}
+  .eyebrow{font-size:17px;font-weight:800;letter-spacing:.06em;color:var(--sub)}
+  .eyebrow .en{font-family:var(--en);letter-spacing:.16em}
+  .kicker{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--ink);padding:8px 16px;border-radius:100px;margin-bottom:18px}
+  .kicker.work{background:var(--grad)}
+  h1{font-size:76px;line-height:1.16;font-weight:900;letter-spacing:-.01em}
+  h2{font-size:50px;line-height:1.22;font-weight:900;letter-spacing:-.01em}
+  .big{font-size:40px;line-height:1.24;font-weight:900;letter-spacing:-.01em}
+  .lead{font-size:23px;line-height:1.6;color:var(--sub);font-weight:600}
+  .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  b.ink{color:var(--ink)}
+  .gap-s{margin-top:30px}.gap-m{margin-top:40px}.gap-title{margin-top:10px}
+  .foot{position:absolute;left:76px;right:76px;bottom:30px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#b7b3a4;font-weight:700}
+  .foot .en{font-family:var(--en);letter-spacing:.1em}
+  .num{font-family:var(--en);font-weight:800}
+
+  .ic{width:54px;height:54px;border-radius:14px;background:var(--tint);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .ic.g{background:linear-gradient(120deg,rgba(15,76,129,.13),rgba(217,79,48,.13))}
+  .ic svg{width:27px;height:27px;stroke:var(--ink);stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .ic.sm{width:46px;height:46px;border-radius:12px}.ic.sm svg{width:23px;height:23px}
+
+  .pills{display:flex;gap:14px;flex-wrap:wrap}
+  .pill{font-size:20px;font-weight:800;padding:13px 24px;border-radius:100px;background:var(--card);color:var(--ink)}
+  .pill.on{background:var(--ink);color:#fff}
+
+  .orb{position:absolute;border-radius:50%;filter:blur(46px);opacity:.45;background:var(--grad)}
+  .drift{animation:drift 14s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,-30px) scale(1.14)}}
+
+  .agenda{display:flex;gap:18px;align-items:stretch;width:100%}
+  .acard{flex:1;background:var(--card);border-radius:20px;padding:26px 24px;display:flex;flex-direction:column;gap:12px;position:relative}
+  .acard.mid{background:#18170f;color:#fff}
+  .acard .ph{font-size:14px;font-weight:800;letter-spacing:.05em;color:var(--sub)}
+  .acard.mid .ph{color:#c9c4b3}
+  .acard .at{font-size:25px;font-weight:900;line-height:1.28}
+  .acard .amin{font-family:var(--en);font-size:13px;font-weight:800;color:var(--g2);letter-spacing:.05em}
+  .acard.mid .amin{color:#f0b673}
+  .acard .ic{background:#fff}.acard.mid .ic{background:#2a2a20}.acard.mid .ic svg{stroke:#fff}
+
+  .trio{display:flex;gap:18px;width:100%}
+  .tcard{flex:1;background:var(--card);border-radius:18px;padding:28px 24px;display:flex;flex-direction:column;gap:12px}
+  .tcard .k{font-size:32px;font-weight:900}
+  .tcard .en{font-size:13px;font-weight:800;letter-spacing:.09em;color:var(--sub);font-family:var(--en)}
+  .tcard .d{font-size:15px;font-weight:600;color:var(--sub);line-height:1.5}
+  .tcard .badge{width:44px;height:44px;border-radius:50%;background:var(--grad);color:#fff;font-family:var(--en);font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center}
+
+  .usegrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;width:100%}
+  .usegrid.c2{grid-template-columns:1fr 1fr}
+  .ucard{background:var(--card);border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:10px}
+  .ucard .ut{font-size:22px;font-weight:900}
+  .ucard .ud{font-size:14.5px;font-weight:600;color:var(--sub);line-height:1.5}
+  .ucard .utag{align-self:flex-start;font-size:12px;font-weight:800;color:#fff;background:var(--grad);padding:4px 12px;border-radius:100px}
+
+  .predict{display:flex;flex-direction:column;gap:12px;width:100%}
+  .pbar{display:flex;align-items:center;gap:16px}
+  .pbar .w{font-size:22px;font-weight:900;width:170px}
+  .pbar .track{flex:1;height:22px;border-radius:100px;background:var(--card);overflow:hidden}
+  .pbar .val{height:100%;border-radius:100px;background:var(--grad);width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1);transition-delay:.4s}
+  .slide.is-active .pbar .val{width:var(--w)}
+  .pbar .pct{font-family:var(--en);font-size:20px;font-weight:800;width:70px;text-align:right;color:var(--sub)}
+
+  .pe{display:flex;flex-direction:column;gap:12px;width:100%}
+  .perow{display:flex;align-items:center;gap:18px;background:var(--card);border-radius:16px;padding:19px 26px}
+  .perow .lab{font-size:24px;font-weight:900;width:150px;display:flex;align-items:baseline;gap:8px;flex:0 0 auto}
+  .perow .lab .no{font-family:var(--en);font-size:15px;color:var(--g2)}
+  .perow .ex{font-size:17px;font-weight:600;color:var(--sub)}
+  .perow .ex b{color:var(--ink)}
+
+  .cmp{display:flex;gap:22px;width:100%}
+  .cmpcard{flex:1;border-radius:20px;padding:28px 28px;display:flex;flex-direction:column;gap:13px}
+  .cmpcard.bad{background:#f2f1ea}
+  .cmpcard.good{background:#eaf1f8;box-shadow:0 0 0 2px var(--g1) inset}
+  .cmpcard .h{font-size:21px;font-weight:900}
+  .cmpcard.bad .h{color:var(--sub)}.cmpcard.good .h{color:var(--g1)}
+  .quote{background:#fff;border-radius:13px;padding:16px 18px;font-size:18px;font-weight:700;line-height:1.5}
+  .cmpcard .res{font-size:16px;font-weight:700;line-height:1.55}
+  .cmpcard.bad .res{color:var(--sub)}.cmpcard.good .res{color:var(--ink)}
+  .cmpcard ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .cmpcard li{font-size:16px;font-weight:700;line-height:1.5;padding-left:22px;position:relative}
+  .cmpcard li:before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;border-radius:50%;background:currentColor}
+
+  .promises{display:flex;gap:22px;width:100%}
+  .pcard{flex:1;background:var(--card);border-radius:22px;padding:36px 34px;display:flex;flex-direction:column;gap:14px}
+  .pcard .pt{font-size:30px;font-weight:900}
+  .pcard .pd{font-size:18px;color:var(--sub);font-weight:600;line-height:1.55}
+
+  .example{display:inline-flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:16px 20px;font-size:20px;font-weight:800}
+  .example .q{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-family:var(--en);font-size:27px}
+
+  #nav{position:fixed;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:9px;z-index:10;flex-wrap:wrap;padding:0 60px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#c9c5b7;cursor:pointer;transition:.3s}
+  .dot.on{background:var(--ink);width:24px;border-radius:100px}
+  .arrowbtn{position:fixed;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 6px 20px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;font-size:21px;color:#555;border:0;user-select:none}
+  #prev{left:16px}#next{right:16px}
+  #bar{position:fixed;top:0;left:0;height:4px;background:var(--grad);z-index:20;transition:width .4s ease}
+  .hint{position:fixed;left:16px;bottom:14px;font-size:11px;color:#b3af9f;z-index:10;font-weight:700}
+
+  .frame{border-radius:18px;overflow:hidden;background:var(--card);box-shadow:0 20px 50px rgba(20,20,15,.16);position:relative}
+  .frame img{width:100%;height:100%;object-fit:cover;display:block}
+  .tag{position:absolute;font-size:12px;font-weight:800;color:#fff;background:rgba(20,18,10,.6);padding:6px 13px;border-radius:100px;bottom:12px;left:12px}
+
+  /* quiz */
+  .quizgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
+  .quizopt{display:flex;align-items:center;gap:18px;background:var(--card);border-radius:16px;padding:20px 24px}
+  .quizopt .lt{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--en);font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .quizopt .qt{font-size:19px;font-weight:700;line-height:1.35}
+  .quizopt.correct{background:#eaf1f8;box-shadow:0 0 0 2px var(--g1) inset}
+  .quizopt.correct .lt{background:var(--grad)}
+  .quizhead{display:flex;align-items:center;gap:16px}
+  .quiznum{font-family:var(--en);font-size:22px;font-weight:900;color:#fff;background:var(--grad);padding:9px 20px;border-radius:100px}
+  .qnum-lab{font-size:20px;font-weight:800;color:var(--sub)}
+
+  /* decline bar chart */
+  .declinewrap{display:flex;align-items:flex-end;gap:24px;height:200px;width:100%}
+  .declinebar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;height:100%}
+  .declinebar .bfill{width:100%;border-radius:10px 10px 0 0;background:var(--card);display:flex;align-items:flex-start;justify-content:center;padding-top:10px;transition:height 1s cubic-bezier(.2,.8,.2,1)}
+  .declinebar.hi .bfill{background:linear-gradient(180deg,var(--g2),var(--g1))}
+  .declinebar .bv{font-size:19px;font-weight:900;color:#fff}
+  .declinebar.zero .bv{color:var(--sub)}
+  .declinebar .bl{font-size:14px;font-weight:800;color:var(--sub)}
+
+  /* rank list */
+  .ranklist{display:flex;flex-direction:column;gap:9px;width:100%}
+  .rankrow{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:13px;padding:13px 22px}
+  .rankrow .rn{width:74px;font-size:16px;font-weight:900;color:var(--g2);flex:0 0 auto}
+  .rankrow .rp{flex:1;font-size:14.5px;color:var(--sub);font-weight:600}
+  .rankrow .ra{width:200px;font-size:14.5px;font-weight:800;text-align:right;flex:0 0 auto}
+
+  /* matrix 2x2 */
+  .matrix{position:relative;width:100%;height:400px}
+  .maxis{position:absolute;font-size:14px;font-weight:800;color:var(--sub)}
+  .mgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;width:100%;height:100%}
+  .mcell{border-radius:16px;background:var(--card);padding:18px 20px;display:flex;flex-direction:column;gap:5px;justify-content:center}
+  .mcell.hi{background:#eaf1f8;box-shadow:0 0 0 2px var(--g1) inset}
+  .mcell .mt{font-size:14px;font-weight:800;color:var(--sub)}
+  .mcell .ms{font-size:22px;font-weight:900}
+  .mcell .ma{font-size:13.5px;font-weight:700;color:var(--g1)}
+
+  /* bucket stats */
+  .bucketrow{display:flex;gap:18px;width:100%;align-items:stretch}
+  .bstat{flex:1;background:var(--card);border-radius:20px;padding:26px 22px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .bstat.hi{background:#eaf1f8;box-shadow:0 0 0 2px var(--g1) inset}
+  .bstat .bn{font-size:46px;font-weight:900;font-family:var(--en)}
+  .bstat .blab{font-size:15px;font-weight:800;color:var(--sub)}
+  .bstat .bd{font-size:13px;color:var(--sub);margin-top:4px;font-weight:600;line-height:1.4}
+  .barrow{display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--sub);flex:0 0 40px}
+
+  /* big stat callout */
+  .statcallout{display:flex;align-items:center;gap:32px;background:var(--card);border-radius:22px;padding:32px 40px;width:100%}
+  .statcallout .sn{font-size:72px;font-weight:900;font-family:var(--en);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .statcallout .sd{font-size:19px;font-weight:700;color:var(--ink);line-height:1.5}
+
+  /* flow chain */
+  .flowchain{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  .flowitem{background:var(--card);border-radius:12px;padding:12px 20px;font-size:17px;font-weight:800}
+  .flowarrow{font-size:16px;color:var(--sub);padding-left:22px}
+
+  .metric{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:14px;padding:14px 22px}
+  .metric .ml{font-size:16px;font-weight:800;width:140px;color:var(--ink)}
+  .metric .mv{font-size:22px;font-weight:900;font-family:var(--en)}
+
+  .roi{display:flex;gap:40px;width:100%;align-items:center}
+  .roi .illu{flex:0 0 380px;border-radius:20px;overflow:hidden}
+  .roi .illu img{width:100%;height:100%;object-fit:cover;display:block}
+  .roi .body{flex:1;display:flex;flex-direction:column;gap:12px}
+
+  .storegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}
+  .scard{background:var(--card);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+  .scard .sn{font-size:16px;font-weight:900}
+  .scard .sc{font-family:var(--en);font-size:13px;font-weight:900;color:#fff;background:var(--grad);align-self:flex-start;padding:3px 10px;border-radius:100px}
+  .scard .sd{font-size:12.5px;color:var(--sub);font-weight:600;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage"><div id="deck">
+
+  <!-- 1 COVER -->
+  <section class="slide">
+    <div style="position:absolute;right:-40px;top:-40px;width:520px;height:400px;border-radius:24px;overflow:hidden;opacity:.94;box-shadow:0 30px 70px rgba(20,20,15,.2)">
+      <img src="img/tenpaku.jpg" style="width:100%;height:100%;object-fit:cover;filter:saturate(.9)">
+      <div style="position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.5) 38%,rgba(255,255,255,0) 62%)"></div>
+    </div>
+    <div class="group" style="position:relative;z-index:2;max-width:720px">
+      <div class="eyebrow" data-anim style="--d:80">圓屋　管理職研修　<span class="en">/ FOR STORE MANAGERS</span></div>
+      <h1 data-anim style="--d:220;margin-top:20px">売れる<br><span class="grad">仕組み</span>をつくる。</h1>
+      <div class="lead" data-anim style="--d:420;margin-top:24px">店長・マネージャーのためのマーケティング。<br>前半は考え方と打ち手、後半は自分たちの数字を見ます。</div>
+    </div>
+    <div class="foot"><span class="en">MARKETING FOR STORE MANAGERS</span><span>50<span class="en"> min</span></span></div>
+  </section>
+
+  <!-- 2 AGENDA -->
+  <section class="slide">
+    <div class="group">
+      <div class="eyebrow" data-anim style="--d:60"><span class="en">TODAY</span>　／　本日の流れ</div>
+      <h2 data-anim style="--d:160;margin-top:10px">考え方 → 打ち手 → 自店の数字。</h2>
+      <div class="agenda gap-m" data-anim style="--d:320">
+        <div class="acard">
+          <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M6 19a6 6 0 0112 0"/></svg></div>
+          <div class="ph">導入</div><div class="at">まず、<br>考えてみる</div>
+        </div>
+        <div class="acard mid">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 6c-1.6-1-4-1.5-6-1v13c2-.5 4.4 0 6 1 1.6-1 4-1.5 6-1V5c-2-.5-4.4 0-6 1z"/><line x1="12" y1="6" x2="12" y2="19"/></svg></div>
+          <div class="ph">前半</div><div class="at">マーケティングの<br>考え方と打ち手</div>
+        </div>
+        <div class="acard">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+          <div class="ph">後半</div><div class="at">その目で、<br>自分たちの数字を見る</div>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span class="en">AGENDA</span><span class="num">02</span></div>
+  </section>
+
+  <!-- 3 SELF CHECK -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">導入</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:46px">まず、考えてみてください。</h2>
+    <div class="lead" data-anim style="--d:260;margin-top:6px;font-size:19px">答えなくて結構です。頭の中で考えてみてください。</div>
+    <div class="pe gap-m" data-anim style="--d:380">
+      <div class="perow"><div class="lab"><span class="no">01</span></div><div class="ex">自分の店の取引先は、<b>全部で何社</b>ありますか？</div></div>
+      <div class="perow"><div class="lab"><span class="no">02</span></div><div class="ex">そのうち、<b>今月買ってくれたのは何社</b>ですか？</div></div>
+      <div class="perow"><div class="lab"><span class="no">03</span></div><div class="ex">去年は買っていたのに、<b>今年止まっている会社は何社</b>ですか？</div></div>
+    </div>
+    <div class="statcallout gap-m" data-anim style="--d:560">
+      <div class="ic g" style="width:64px;height:64px"><svg viewBox="0 0 24 24" style="width:32px;height:32px"><path d="M13 2L3 14h7l-1 8 11-14h-7z"/></svg></div>
+      <div class="sd" style="font-size:22px;font-weight:900">社員の頑張りが足りないのではなく、<span class="grad">仕組みがないだけ。</span></div>
+    </div>
+    <div class="foot"><span class="en">LET'S THINK</span><span class="num">03</span></div>
+  </section>
+
+  <!-- 4 SALES VS MARKETING -->
+  <section class="slide">
+    <div class="group">
+      <div class="eyebrow" data-anim style="--d:60">第1部｜1章　マーケティングの考え方</div>
+      <h2 data-anim style="--d:160;margin-top:10px;font-size:44px">営業とマーケティングは、別のもの。</h2>
+      <div class="cmp gap-m" data-anim style="--d:340">
+        <div class="cmpcard bad">
+          <div class="h">営業</div>
+          <ul>
+            <li>目の前の1社に売る</li>
+            <li>動くのは「人」</li>
+            <li>対象は 1対1</li>
+            <li>属人性が高い（担当が辞めたら消える）</li>
+          </ul>
+        </div>
+        <div class="cmpcard good">
+          <div class="h">マーケティング</div>
+          <ul>
+            <li>売れる状態をつくる</li>
+            <li>動くのは「仕組み」</li>
+            <li>対象は 1対多</li>
+            <li>属人性が低い（残る）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lead gap-s" data-anim style="--d:520;font-size:20px">マーケティング ＝ <b class="ink">「売りに行かなくても売れる状態」をつくること。</b></div>
+    </div>
+    <div class="foot"><span class="en">SALES VS MARKETING</span><span class="num">04</span></div>
+  </section>
+
+  <!-- 5 BUSINESS TYPES -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">第1部｜1章　マーケティングの考え方</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:44px">業態によって、やることが変わる。</h2>
+    <div class="usegrid gap-m" data-anim style="--d:320">
+      <div class="ucard"><div class="utag">訪問型</div><div class="ut">会う回数を増やす</div><div class="ud">こちらから出向く。上限は営業マンの時間</div></div>
+      <div class="ucard"><div class="utag">店舗型</div><div class="ut">来る理由をつくる</div><div class="ud">来てもらう。上限は立地と情報発信</div></div>
+      <div class="ucard"><div class="utag">BtoC</div><div class="ut">勝負は新規獲得</div><div class="ud">本人が決めて本人が使う。少頻度・衝動買い</div></div>
+      <div class="ucard"><div class="utag">BtoB</div><div class="ut">勝負は取引シェア</div><div class="ud">決める人と使う人が違う。毎週買う・継続取引</div></div>
+    </div>
+    <div class="lead gap-m" data-anim style="--d:520;font-size:19px">既存100社のシェアを3割→4割に上げる方が、新規10社を取るよりはるかに簡単。<b class="ink">まず既存、次に新規。</b></div>
+    <div class="foot"><span class="en">BUSINESS TYPE</span><span class="num">05</span></div>
+  </section>
+
+  <!-- 6 EVALUATION SYSTEM -->
+  <section class="slide">
+    <div class="group">
+      <div class="eyebrow" data-anim style="--d:60">第1部｜1章　マーケティングの考え方</div>
+      <h2 data-anim style="--d:160;margin-top:10px;font-size:42px">これは、評価制度にもう書いてあります。</h2>
+      <div class="cmp gap-m" data-anim style="--d:340">
+        <div class="cmpcard bad">
+          <div class="h">店長（等級3）｜役割</div>
+          <ul>
+            <li>店舗ビジョンの推進</li>
+            <li>顧客の拡大・開拓</li>
+            <li>メンバーの育成</li>
+            <li>顧客の成果創出</li>
+          </ul>
+        </div>
+        <div class="cmpcard good">
+          <div class="h">マネージャー（等級4）｜業務責任</div>
+          <ul>
+            <li>PDCAマネジメント（チラシ、新規・休眠対策）</li>
+            <li>戦略の立案と実行（イベント施策）</li>
+            <li>メンバーの育成サポート</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lead gap-s" data-anim style="--d:520;font-size:19px">今日の内容は追加の仕事ではない。<b class="ink">評価されると決まっている役割の、中身そのもの。</b></div>
+    </div>
+    <div class="foot"><span class="en">IT'S ALREADY YOUR ROLE</span><span class="num">06</span></div>
+  </section>
+
+  <!-- 7 ROLE DIFF -->
+  <section class="slide">
+    <div class="group">
+      <div class="eyebrow" data-anim style="--d:60">第1部｜1章　マーケティングの考え方</div>
+      <h2 data-anim style="--d:160;margin-top:10px;font-size:44px">店長とマネージャー、役割の違い。</h2>
+      <div class="cmp gap-m" data-anim style="--d:340">
+        <div class="cmpcard bad">
+          <div class="h">縦｜店長＝店舗の経営者</div>
+          <ul>
+            <li>自店の顧客を増やす／シェアを上げる</li>
+            <li>売場と重点商品を決める</li>
+            <li>メンバーに「今週誰に何をするか」を配る</li>
+          </ul>
+        </div>
+        <div class="cmpcard good">
+          <div class="h">横｜マネージャー＝仕組みの設計者</div>
+          <ul>
+            <li>施策を設計し、全店に同じ形で流す</li>
+            <li>店ごとの差の原因を数字で突き止める</li>
+            <li>チラシ・イベント・休眠対策のPDCAを回す</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lead gap-s" data-anim style="--d:520;font-size:19px">この横串がないと、<b class="ink">うまくいった店の成功が、その店で終わってしまう。</b></div>
+    </div>
+    <div class="foot"><span class="en">VERTICAL / HORIZONTAL</span><span class="num">07</span></div>
+  </section>
+
+  <!-- 8 QUIZ 1 -->
+  <section class="slide top">
+    <div class="quizhead" data-anim style="--d:40"><span class="quiznum">Q1</span><span class="qnum-lab">クイズ①</span></div>
+    <h2 data-anim style="--d:160;margin-top:16px;font-size:40px">BtoBのお客様が取引をやめる、<br>いちばん多い理由は？</h2>
+    <div class="quizgrid gap-m" data-anim style="--d:340">
+      <div class="quizopt"><div class="lt">A</div><div class="qt">他社のほうが値段が安かった</div></div>
+      <div class="quizopt"><div class="lt">B</div><div class="qt">欠品した・対応が遅かった・頼みにくくなった</div></div>
+      <div class="quizopt"><div class="lt">C</div><div class="qt">他社の営業が熱心に来た</div></div>
+      <div class="quizopt"><div class="lt">D</div><div class="qt">相手の工事量そのものが減った</div></div>
+    </div>
+    <div class="lead gap-s" data-anim style="--d:520;font-size:18px">手を挙げてください。</div>
+    <div class="foot"><span class="en">QUIZ 1</span><span class="num">08</span></div>
+  </section>
+
+  <!-- 9 ANSWER 1 -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">正解</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:38px">B　欠品した・対応が遅かった・頼みにくくなった</h2>
+    <div class="lead" data-anim style="--d:260;margin-top:6px;font-size:19px">お客様は「切る」と言わずに、静かに減る。</div>
+    <div class="declinewrap gap-m" data-anim style="--d:380">
+      <div class="declinebar hi"><div class="bfill" style="height:100%"><span class="bv">50万</span></div><div class="bl">月商</div></div>
+      <div class="declinebar hi"><div class="bfill" style="height:80%"><span class="bv">40万</span></div><div class="bl">1ヶ月後</div></div>
+      <div class="declinebar hi"><div class="bfill" style="height:50%"><span class="bv">25万</span></div><div class="bl">2ヶ月後</div></div>
+      <div class="declinebar zero"><div class="bfill" style="height:6%;background:#e7e4d8"><span class="bv" style="color:var(--sub);font-size:15px">0</span></div><div class="bl">気づいた時</div></div>
+    </div>
+    <div class="statcallout gap-m" data-anim style="--d:560">
+      <div class="sn">5倍</div>
+      <div class="sd">新規を1社取るコストは、既存客を維持するコストの5倍。<b class="ink">離脱を5%減らすだけで、利益は25%変わる。</b></div>
+    </div>
+    <div class="foot"><span class="en">THE ANSWER</span><span class="num">09</span></div>
+  </section>
+
+  <!-- 10 RANK -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">第1部｜2章　お客様心理</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:42px">顧客ランク別・心理と打ち手。</h2>
+    <div class="ranklist gap-m" data-anim style="--d:320">
+      <div class="rankrow"><div class="rn">①新規</div><div class="rp">不安（掛けは？配送は？誰に頼む？）</div><div class="ra">不安を消す。最初の3回で決まる</div></div>
+      <div class="rankrow"><div class="rn">②育成中</div><div class="rp">一部の品目しか頼んでいない</div><div class="ra">品目を広げる</div></div>
+      <div class="rankrow"><div class="rn">③主力</div><div class="rp">満足しているが他所でも買う</div><div class="ra">負けている品目を潰す</div></div>
+      <div class="rankrow"><div class="rn">④停滞</div><div class="rp">なんとなく足が遠のいた</div><div class="ra">落ちた瞬間に接触</div></div>
+      <div class="rankrow"><div class="rn">⑤休眠</div><div class="rp">忘れている／不満が残っている</div><div class="ra">きっかけを渡す</div></div>
+    </div>
+    <div class="lead gap-m" data-anim style="--d:560;font-size:19px">この5分類を作ることが、<b class="ink">今日の宿題になります。</b></div>
+    <div class="foot"><span class="en">CUSTOMER RANK</span><span class="num">10</span></div>
+  </section>
+
+  <!-- 11 3 LEVERS -->
+  <section class="slide">
+    <div class="group">
+      <div class="eyebrow" data-anim style="--d:60">第1部｜3章　店を動かす3つの打ち手</div>
+      <h2 data-anim style="--d:160;margin-top:10px">打ち手は、<span class="grad">3つ</span>しかない。</h2>
+      <div class="trio gap-m" data-anim style="--d:340">
+        <div class="tcard"><div class="badge">A</div><div class="k">来てもらう</div><div class="d">売場づくり・重点商品</div></div>
+        <div class="tcard"><div class="badge">B</div><div class="k">多く買ってもらう</div><div class="d">客単価アップ・クロスセル</div></div>
+        <div class="tcard"><div class="badge">C</div><div class="k">戻ってきてもらう</div><div class="d">既存・休眠の掘り起こし</div></div>
+      </div>
+      <div class="lead gap-s" data-anim style="--d:520;font-size:18px">この A・B・C は後半でもう一度出てきます。<b class="ink">記号ごと覚えてください。</b></div>
+    </div>
+    <div class="foot"><span class="en">3 LEVERS</span><span class="num">11</span></div>
+  </section>
+
+  <!-- 12 A-1 -->
+  <section class="slide">
+    <div class="group">
+      <div class="eyebrow" data-anim style="--d:60">第1部｜3章　打ち手A</div>
+      <h2 data-anim style="--d:160;margin-top:10px;font-size:42px">売場は、到達率100%の広告媒体。</h2>
+      <div class="cmp gap-m" data-anim style="--d:340;align-items:stretch">
+        <div class="cmpcard bad" style="align-items:center;text-align:center">
+          <div class="h">チラシの到達率</div>
+          <div style="font-size:56px;font-weight:900;font-family:var(--en)">数 %</div>
+        </div>
+        <div class="cmpcard good" style="align-items:center;text-align:center">
+          <div class="h">売場の到達率</div>
+          <div style="font-size:56px;font-weight:900;font-family:var(--en)" class="grad">100 %</div>
+        </div>
+      </div>
+      <div class="lead gap-s" data-anim style="--d:520;font-size:19px">来店客全員が必ず見る、<b class="ink">唯一のメディア。</b></div>
+    </div>
+    <div class="foot"><span class="en">LEVER A · SALES FLOOR</span><span class="num">12</span></div>
+  </section>
+
+  <!-- 13 A-2 checkpoints -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">第1部｜3章　打ち手A</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:38px">売場づくり、5つの基本。</h2>
+    <div class="usegrid gap-m" data-anim style="--d:320">
+      <div class="ucard"><div class="ut">定番の欠品ゼロ</div><div class="ud">欠品は来店1回ではなく、信用を失う</div></div>
+      <div class="ucard"><div class="ut">入口〜レジに消耗品</div><div class="ud">ついで買いの源泉</div></div>
+      <div class="ucard"><div class="ut">見せ場を月替わりで</div><div class="ud">同じ売場は「見なくていい売場」になる</div></div>
+      <div class="ucard"><div class="ut">価格を明示する</div><div class="ud">プロは値段を聞くのが面倒</div></div>
+      <div class="ucard"><div class="ut">朝一のレジ待ちゼロ</div><div class="ud">職人の時間は、現場の時間</div></div>
+    </div>
+    <div class="lead gap-m" data-anim style="--d:560;font-size:18px">ここを設計しないのは、<b class="ink">一番効く広告を捨てているのと同じ。</b></div>
+    <div class="foot"><span class="en">LEVER A · 5 BASICS</span><span class="num">13</span></div>
+  </section>
+
+  <!-- 14 A-3 key products -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">第1部｜3章　打ち手A</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:38px">重点商品は「呼ぶ」「稼ぐ」「うちにしかない」。</h2>
+    <div class="trio gap-s" data-anim style="--d:300">
+      <div class="tcard"><div class="k" style="font-size:26px">呼ぶ｜フロント商品</div><div class="d">定番木材・下地材・消耗品。欠品ゼロと価格</div></div>
+      <div class="tcard"><div class="k" style="font-size:26px">稼ぐ｜プロフィット商品</div><div class="d">住設・特殊品・材工受注。提案と信用</div></div>
+      <div class="tcard"><div class="k" style="font-size:26px">うちにしかない｜差別化</div><div class="d">リユース・買取品。ここが最大の武器</div></div>
+    </div>
+    <div class="pe gap-m" data-anim style="--d:460">
+      <div class="perow"><div class="lab"><span class="no">01</span></div><div class="ex">売場の<b>一等地</b>に置く</div></div>
+      <div class="perow"><div class="lab"><span class="no">02</span></div><div class="ex">POPは<b>用途</b>で書く</div></div>
+      <div class="perow"><div class="lab"><span class="no">03</span></div><div class="ex">全員が<b>同じ一言</b>を言える</div></div>
+      <div class="perow"><div class="lab"><span class="no">04</span></div><div class="ex">LINE・チラシで<b>事前告知</b></div></div>
+    </div>
+    <div class="foot"><span class="en">LEVER A · KEY PRODUCTS</span><span class="num">14</span></div>
+  </section>
+
+  <!-- 15 B cross-sell -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">第1部｜3章　打ち手B</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:38px">伸びしろは「まだ買われていないカテゴリ」。</h2>
+    <div class="lead" data-anim style="--d:260;margin-top:4px;font-size:17px">客単価＝1回あたりの品目数 × 単価　→　動かしやすいのは「品目数」</div>
+    <div class="ranklist gap-m" data-anim style="--d:340">
+      <div class="rankrow"><div class="rn" style="color:var(--ink)">木材・下地材</div><div class="rp">→</div><div class="ra" style="text-align:left;width:auto;flex:1">金物・接着剤・副資材</div></div>
+      <div class="rankrow"><div class="rn" style="color:var(--ink)">クロス・床材</div><div class="rp">→</div><div class="ra" style="text-align:left;width:auto;flex:1">下地・見切り・巾木・処分</div></div>
+      <div class="rankrow"><div class="rn" style="color:var(--ink)">電材</div><div class="rp">→</div><div class="ra" style="text-align:left;width:auto;flex:1">管材・ボックス・配線器具</div></div>
+      <div class="rankrow"><div class="rn" style="color:var(--ink)">住設本体</div><div class="rp">→</div><div class="ra" style="text-align:left;width:auto;flex:1">施工部材・搬入・材工受注</div></div>
+    </div>
+    <div class="example gap-m" data-anim style="--d:520"><span class="q">"</span>これ、うちでも出せますよ／それ、今どこから入れてます？</div>
+    <div class="foot"><span class="en">LEVER B · CROSS-SELL</span><span class="num">15</span></div>
+  </section>
+
+  <!-- 16 C-1 falling list -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">第1部｜3章　打ち手C</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:38px">落ちた客リストと、接触の仕方。</h2>
+    <div class="pe gap-m" data-anim style="--d:320">
+      <div class="perow"><div class="lab"><span class="no">01</span></div><div class="ex">直近12か月 vs <b>前年同期</b>で比較する</div></div>
+      <div class="perow"><div class="lab"><span class="no">02</span></div><div class="ex"><b>ゼロになった客より、減っている客が先。</b>ゼロは理由が根深い</div></div>
+      <div class="perow"><div class="lab"><span class="no">03</span></div><div class="ex"><b>20社に絞る。</b>100社もらっても人は動かない。週2社で10週</div></div>
+    </div>
+    <div class="example gap-m" data-anim style="--d:500"><span class="q">"</span>最近どうですか／何かご不便かけてませんか</div>
+    <div class="lead gap-s" data-anim style="--d:580;font-size:17px">売り込まない。<b class="ink">理由を聞きに行くだけでいい。</b></div>
+    <div class="foot"><span class="en">LEVER C · WIN-BACK LIST</span><span class="num">16</span></div>
+  </section>
+
+  <!-- 17 C-2 methods -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">第1部｜3章　打ち手C</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:38px">手法の使い分け。</h2>
+    <div class="usegrid gap-m" data-anim style="--d:320">
+      <div class="ucard"><div class="utag">停滞・主力</div><div class="ut">訪問・電話</div><div class="ud">最も効くが数に限界</div></div>
+      <div class="ucard"><div class="utag">全ランク</div><div class="ut">LINE</div><div class="ud">買取LINE 約3,000名が最大の資産</div></div>
+      <div class="ucard"><div class="utag">停滞・休眠</div><div class="ut">チラシ・DM</div><div class="ud">セール・新商品告知</div></div>
+      <div class="ucard"><div class="utag">新規・休眠</div><div class="ut">FAX DM</div><div class="ud">建築業界はまだ現役</div></div>
+      <div class="ucard"><div class="utag">新規</div><div class="ut">Web広告</div><div class="ud">買取・処分の検索需要</div></div>
+      <div class="ucard"><div class="utag">主力</div><div class="ut">イベント</div><div class="ud">関係強化・一括受注</div></div>
+    </div>
+    <div class="lead gap-m" data-anim style="--d:560;font-size:17px">新規はWebとFAX／既存はLINEと訪問／<b class="ink">関係強化はイベント。</b></div>
+    <div class="foot"><span class="en">LEVER C · CHANNEL MIX</span><span class="num">17</span></div>
+  </section>
+
+  <!-- 18 C-3 freshness -->
+  <section class="slide">
+    <div style="display:flex;gap:48px;width:100%;align-items:center">
+      <div style="flex:0 0 380px">
+        <div class="eyebrow" data-anim style="--d:60">第1部｜3章　打ち手C</div>
+        <div class="big" data-anim style="--d:160;margin-top:10px;font-size:32px">同じ案内を続けると、<br>見られなくなる。</div>
+        <div class="flowchain gap-m" data-anim style="--d:320">
+          <div class="flowitem">毎回、同じような在庫品の案内</div>
+          <div class="flowarrow">▼</div>
+          <div class="flowitem">「また同じか」と思われる</div>
+          <div class="flowarrow">▼</div>
+          <div class="flowitem">見なくなる → 本当に伝えたい案内も開かれない</div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="lead" data-anim style="--d:280;font-size:18px">効くのは「打つ回数」ではなく<b class="ink">「中身の鮮度」。</b>案内のネタは4種類</div>
+        <div class="usegrid c2 gap-m" data-anim style="--d:400">
+          <div class="ucard"><div class="ut" style="font-size:19px">スポット品</div><div class="ud">案内のために仕入れる。順番が逆になっていないか</div></div>
+          <div class="ucard"><div class="ut" style="font-size:19px">お役立ち情報</div><div class="ud">法改正・補助金・施工のコツ。売らない案内</div></div>
+          <div class="ucard"><div class="ut" style="font-size:19px">材工・サービス</div><div class="ud">「困りごと解決」で商品幅を広げる</div></div>
+          <div class="ucard"><div class="ut" style="font-size:19px">イベント・買取</div><div class="ud">来る理由／持ってきてもらう理由</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span class="en">LEVER C · CONTENT FRESHNESS</span><span class="num">18</span></div>
+  </section>
+
+  <!-- 19 daily accumulation -->
+  <section class="slide">
+    <div class="group">
+      <div class="eyebrow" data-anim style="--d:60">第1部｜3章　店を動かす3つの打ち手</div>
+      <h2 data-anim style="--d:160;margin-top:10px;font-size:40px">各店で、今日から積み上げられること。</h2>
+      <div class="trio gap-m" data-anim style="--d:340">
+        <div class="tcard"><div class="k" style="font-size:24px">口コミを集める</div><div class="d">評判は、あとから買えない。工事後の現場で一言お願いする</div></div>
+        <div class="tcard"><div class="k" style="font-size:24px">LINEに登録してもらう</div><div class="d">案内を届ける相手そのもの。レジ・納品・見積の場面で一言</div></div>
+        <div class="tcard"><div class="k" style="font-size:24px">チラシ案内を送る</div><div class="d">既存・休眠客に確実に届く手段。4種類のネタを回す</div></div>
+      </div>
+      <div class="lead gap-s" data-anim style="--d:520;font-size:18px">どれも1日では貯まらない。<b class="ink">だから今日から始める。</b></div>
+    </div>
+    <div class="foot"><span class="en">START TODAY</span><span class="num">19</span></div>
+  </section>
+
+  <!-- 20 result vs action goal -->
+  <section class="slide">
+    <div style="display:flex;gap:52px;width:100%;align-items:center">
+      <div style="flex:0 0 420px">
+        <div class="eyebrow" data-anim style="--d:60">第1部｜4章　目標設定・進捗管理</div>
+        <div class="big" data-anim style="--d:160;margin-top:12px;font-size:32px">結果目標では、<br>人は動かない。</div>
+        <div class="flowchain gap-m" data-anim style="--d:320">
+          <div class="flowitem">結果目標｜売上をあと300万円上げる</div>
+          <div class="flowarrow">▼</div>
+          <div class="flowitem">中間目標｜休眠客を5社復活させる</div>
+          <div class="flowarrow">▼</div>
+          <div class="flowitem" style="background:var(--grad);color:#fff">行動目標｜週2社を訪問×8週間。名簿を渡す</div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:16px">
+        <div class="cmpcard bad" data-anim style="--d:380">
+          <div class="h">✗ これは目標ではない</div>
+          <div class="quote">「頑張って新規開拓してくれ」</div>
+          <div class="res">数・期限・相手の名前が入っていない指示は、必ず実行されない。</div>
+        </div>
+        <div class="cmpcard bad" data-anim style="--d:480">
+          <div class="h">店長がやりがちな失敗</div>
+          <div class="quote">自分で売ってしまう</div>
+          <div class="res">そのほうが早い。でも部下は育たず、店長がいなくなった瞬間に店が止まる。</div>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span class="en">ACTION GOALS</span><span class="num">20</span></div>
+  </section>
+
+  <!-- 21 progress management -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">第1部｜4章　目標設定・進捗管理</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:40px">進捗管理は、週1回・15分・1枚。</h2>
+    <div class="trio gap-m" data-anim style="--d:320">
+      <div class="tcard"><div class="badge">1</div><div class="k" style="font-size:22px">先週やったこと</div></div>
+      <div class="tcard"><div class="badge">2</div><div class="k" style="font-size:22px">今週やること</div></div>
+      <div class="tcard"><div class="badge">3</div><div class="k" style="font-size:22px">詰まっていること</div></div>
+    </div>
+    <div class="cmp gap-m" data-anim style="--d:460">
+      <div class="cmpcard bad"><div class="h">✗ 言ってはいけない</div><div class="quote">「なんでできてないの？」「気合いが足りない」</div></div>
+      <div class="cmpcard good"><div class="h">○ こう聞く</div><div class="quote">「何があればできそう？」「一緒に1件行ってみようか」</div></div>
+    </div>
+    <div class="lead gap-s" data-anim style="--d:600;font-size:16.5px">詰めると次から報告に嘘が混ざる。<b class="ink">できていないのは、目標が大きすぎるか、やり方を教えていないかのどちらか。</b></div>
+    <div class="foot"><span class="en">WEEKLY 1-ON-1</span><span class="num">21</span></div>
+  </section>
+
+  <!-- 22 TRANSITION + QUIZ2 -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">第2部　自社を読む</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:36px">ここまでが考え方。<br>ここからは、自分たちの数字です。</h2>
+    <div class="quizhead gap-m" data-anim style="--d:340"><span class="quiznum">Q2</span><span class="qnum-lab">第24期 4〜7月、店頭全店の実績</span></div>
+    <div class="usegrid c2 gap-s" data-anim style="--d:440">
+      <div class="ucard"><div class="ut" style="font-size:18px">① 来場人数は、前年同期比で何％？</div><div class="ud">A. 105%　B. 98%　C. 88%　D. 75%</div></div>
+      <div class="ucard"><div class="ut" style="font-size:18px">② 粗利の目標達成率は？</div><div class="ud">A. 85%　B. 95%　C. 100%　D. 107%</div></div>
+    </div>
+    <div class="foot"><span class="en">QUIZ 2</span><span class="num">22</span></div>
+  </section>
+
+  <!-- 23 ANSWER 2 -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">正解　① C 88%（87.6%）　② D 107%（106.5%）</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:34px">粗利は目標超え。でも、人は12%減っている。</h2>
+    <div class="bucketrow gap-m" data-anim style="--d:320">
+      <div class="bstat hi"><div class="bn">98.7%</div><div class="blab">売上 目標達成率</div></div>
+      <div class="bstat hi"><div class="bn">106.5%</div><div class="blab">粗利 目標達成率</div></div>
+      <div class="bstat"><div class="bn" style="color:var(--sub)">87.6%</div><div class="blab">来場人数 前年比</div></div>
+    </div>
+    <div class="lead gap-m" data-anim style="--d:520;font-size:18px">単価は「相手の工事次第」＝コントロール不可。客数は積み上がるが、単価は毎月ゼロからのくじ引き。<b class="ink">今の数字は、くじ引きで支えられている。</b></div>
+    <div class="foot"><span class="en">THE ANSWER</span><span class="num">23</span></div>
+  </section>
+
+  <!-- 24 store comparison -->
+  <section class="slide">
+    <div style="display:flex;gap:44px;width:100%;align-items:center">
+      <div class="frame" data-anim="scale" style="--d:280;flex:0 0 420px;height:460px">
+        <img src="img/tenpaku.jpg" alt="圓屋 天白店">
+        <span class="tag">圓屋 天白店</span>
+      </div>
+      <div style="flex:1">
+        <div class="eyebrow" data-anim style="--d:60">第2部｜自社を読む</div>
+        <h2 data-anim style="--d:160;margin-top:10px;font-size:36px">店舗別に見ると、<br>状況はまったく違う。</h2>
+        <div class="lead" data-anim style="--d:280;font-size:16px;margin-top:8px">これは評価ではありません。打ち手を分けるための材料です。</div>
+        <div class="pe gap-m" data-anim style="--d:400">
+          <div class="perow"><div class="lab" style="width:130px">天白店</div><div class="ex"><b>112.8%</b>　前年を上回った1店。今期、何をやったのか？</div></div>
+          <div class="perow"><div class="lab" style="width:130px">西区本店</div><div class="ex"><b>68.1%</b>　3人に1人が来なくなっているが、売上は目標比113%</div></div>
+        </div>
+        <div class="lead gap-s" data-anim style="--d:540;font-size:15.5px">少ないお客様が大きく買ってくれている状態＝<b class="ink">強みであり、リスク。</b></div>
+      </div>
+    </div>
+    <div class="foot"><span class="en">STORE BY STORE</span><span class="num">24</span></div>
+  </section>
+
+  <!-- 25 2x2 matrix -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">第2部｜自社を読む</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:38px">自店の打ち手は、A・B・Cのどれか。</h2>
+    <div class="matrix gap-m" data-anim style="--d:320">
+      <div class="maxis" style="top:-22px;left:50%;transform:translateX(-50%)">客数 増 ▶</div>
+      <div class="maxis" style="bottom:-22px;left:50%;transform:translateX(-50%)">◀ 客数 減</div>
+      <div class="mgrid">
+        <div class="mcell hi"><div class="mt">単価 高／客数 増</div><div class="ms">◎ 天白店</div><div class="ma">やり方を言語化して他店に渡す</div></div>
+        <div class="mcell"><div class="mt">単価 高／客数 減</div><div class="ms">A｜西区本店・一宮店</div><div class="ma">客数を戻す／大口依存を薄める</div></div>
+        <div class="mcell"><div class="mt">単価 低／客数 増</div><div class="ms">B｜港店・守山店</div><div class="ma">クロスセルで品目を広げる</div></div>
+        <div class="mcell"><div class="mt">単価 低／客数 減</div><div class="ms">A・C｜半田店</div><div class="ma">来る理由と、掘り起こし</div></div>
+      </div>
+    </div>
+    <div class="lead gap-m" data-anim style="--d:560;font-size:15.5px">半田店は売上目標比71.3%。ただし粗利率19.8%は全店1位、1来店単価92千円も高い。<b class="ink">売り方は正しく、足りないのは客数だけ。</b></div>
+    <div class="foot"><span class="en">A / B / C MAPPING</span><span class="num">25</span></div>
+  </section>
+
+  <!-- 26 unique products -->
+  <section class="slide">
+    <div style="display:flex;gap:44px;width:100%;align-items:center">
+      <div style="flex:1">
+        <div class="eyebrow" data-anim style="--d:60">第2部｜自社を読む</div>
+        <h2 data-anim style="--d:160;margin-top:10px;font-size:38px">「うちにしかない商品」は、<br>数字に出ている。</h2>
+        <div class="lead" data-anim style="--d:280;font-size:17px;margin-top:10px">店頭 15〜20％／EC・買取 68〜74％（東京足立73.9・福岡70.9・港68.1）</div>
+        <div class="statcallout gap-m" data-anim style="--d:420">
+          <div class="sn">69%</div>
+          <div class="sd">東京足立店：粗利のうちECが稼いでいる割合<br>（EC 14,754千円／店頭 6,636千円）</div>
+        </div>
+        <div class="lead gap-s" data-anim style="--d:560;font-size:16.5px">圓屋の差別化はリユース・買取。<b class="ink">これは精神論ではなく、数字でそう出ている。</b></div>
+      </div>
+      <div class="frame" data-anim="scale" style="--d:300;flex:0 0 400px;height:440px">
+        <img src="img/minato.jpg" alt="圓屋 港店 倉庫">
+        <span class="tag">圓屋 港店</span>
+      </div>
+    </div>
+    <div class="foot"><span class="en">WHAT MAKES US DIFFERENT</span><span class="num">26</span></div>
+  </section>
+
+  <!-- 27 QUIZ 3 -->
+  <section class="slide top">
+    <div class="quizhead" data-anim style="--d:40"><span class="quiznum">Q3</span><span class="qnum-lab">新春初市の中身</span></div>
+    <h2 data-anim style="--d:160;margin-top:16px;font-size:34px">来場社数は 2025年200社 → 2026年167社<br>（店舗分のみ：143社 → 129社）</h2>
+    <div class="usegrid c2 gap-m" data-anim style="--d:340">
+      <div class="ucard"><div class="ut" style="font-size:18px">① 2026年に新しく来てくれた会社は？</div><div class="ud">A. 約10社　B. 約30社　C. 約60社　D. 約90社</div></div>
+      <div class="ucard"><div class="ut" style="font-size:18px">② 去年来て、今年来なくなった会社は？</div><div class="ud">A. 約30社　B. 約50社　C. 約74社　D. 約100社</div></div>
+    </div>
+    <div class="foot"><span class="en">QUIZ 3</span><span class="num">27</span></div>
+  </section>
+
+  <!-- 28 ANSWER 3 bucket -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">正解　① C 60社　② C 74社</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:38px">バケツに、穴が開いている。</h2>
+    <div class="bucketrow gap-m" data-anim style="--d:320">
+      <div class="bstat"><div class="bn">60社</div><div class="blab">新規で来てくれた</div><div class="bd">集客できていないわけではない</div></div>
+      <div class="bstat" style="background:#f6e6df"><div class="bn" style="color:var(--g3)">74社</div><div class="blab">来なくなった</div><div class="bd">去年来た会社の半分以上</div></div>
+      <div class="bstat hi"><div class="bn">69社</div><div class="blab">継続して来場</div><div class="bd">リピート率 48.3%</div></div>
+    </div>
+    <div class="lead gap-m" data-anim style="--d:520;font-size:18px">毎年60社を注ぎ足しているのに、74社が漏れていく。<b class="ink">→ これは打ち手Cの話。</b></div>
+    <div class="foot"><span class="en">THE ANSWER</span><span class="num">28</span></div>
+  </section>
+
+  <!-- 29 store repeat rate -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">第2部｜自社を読む</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:38px">店舗別のリピート率。</h2>
+    <div class="lead" data-anim style="--d:260;font-size:16px;margin-top:4px">繰り返しますが、これは評価ではなく打ち手の材料です。</div>
+    <div class="storegrid gap-m" data-anim style="--d:340">
+      <div class="scard"><div class="sn">天白</div><div class="sc">18社</div></div>
+      <div class="scard"><div class="sn">港</div><div class="sc">16社</div></div>
+      <div class="scard"><div class="sn">一宮</div><div class="sc">11社</div></div>
+      <div class="scard"><div class="sn">半田</div><div class="sc">11社</div></div>
+      <div class="scard"><div class="sn">守山</div><div class="sc">10社</div></div>
+      <div class="scard"><div class="sn">西区</div><div class="sc">8社</div></div>
+    </div>
+    <div class="statcallout gap-m" data-anim style="--d:460">
+      <div class="sn" style="font-size:52px">74社</div>
+      <div class="sd">去年来て、今年来なかった会社の合計。<b class="ink">この74社の名前は、分かっています。</b></div>
+    </div>
+    <div class="example gap-s" data-anim style="--d:560"><span class="q">"</span>去年来ていただいたのに、今年は来られなかったですね。何かありましたか</div>
+    <div class="foot"><span class="en">REPEAT RATE BY STORE</span><span class="num">29</span></div>
+  </section>
+
+  <!-- 30 AI compare -->
+  <section class="slide">
+    <div class="group">
+      <div class="eyebrow" data-anim style="--d:60">第2部｜自社を読む</div>
+      <h2 data-anim style="--d:160;margin-top:10px;font-size:40px">チラシを打つ前に、AIで自店を読む。</h2>
+      <div class="cmp gap-m" data-anim style="--d:340">
+        <div class="cmpcard bad">
+          <div class="h">✗ よくある使い方</div>
+          <div class="quote">AIに「チラシの文章を書いて」</div>
+          <div class="res">出来のいい文章が、間違った相手に届く。</div>
+        </div>
+        <div class="cmpcard good">
+          <div class="h">○ 効く使い方</div>
+          <div class="quote">AIに「誰に出すべきか」を先に読ませる</div>
+          <div class="res">相手が決まってから、文章を作らせる。</div>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span class="en">READ BEFORE YOU WRITE</span><span class="num">30</span></div>
+  </section>
+
+  <!-- 31 AI 4 steps -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">第2部｜自社を読む</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:34px">読む → 決める → 作る → 振り返る。</h2>
+    <div class="usegrid gap-m" data-anim style="--d:300">
+      <div class="ucard"><div class="utag">①</div><div class="ut">読む</div><div class="ud">自店の数字を貼って分析させる</div></div>
+      <div class="ucard"><div class="utag">②</div><div class="ut">決める</div><div class="ud">誰に・何を・いつ出すかを絞る</div></div>
+      <div class="ucard" style="box-shadow:0 0 0 2px var(--g2) inset"><div class="utag">③ ▲多くはここから始める</div><div class="ut">作る</div><div class="ud">チラシ・LINE・POPの文面</div></div>
+      <div class="ucard"><div class="utag">④</div><div class="ut">振り返る</div><div class="ud">反応を入れて次の改善点を出す</div></div>
+    </div>
+    <div class="pe gap-m" data-anim style="--d:460">
+      <div class="perow"><div class="lab" style="width:200px">①減っている客を出す</div><div class="ex">「添付は得意先別・月別売上です。前年同期より減少額が大きい順に20社挙げて」</div></div>
+      <div class="perow"><div class="lab" style="width:200px">②クロスセルを考える</div><div class="ex">「A社は木材と副資材は購入、電材と管材は未購入。提案と声かけを3案ください」</div></div>
+    </div>
+    <div class="lead gap-s" data-anim style="--d:600;font-size:14px">AIは自店の事情を知らない／出るのは仮説、検証するのは現場／顧客名の扱いは社内ルールに従う</div>
+    <div class="foot"><span class="en">4 STEPS WITH AI</span><span class="num">31</span></div>
+  </section>
+
+  <!-- 32 SUMMARY 3 actions -->
+  <section class="slide">
+    <div class="group">
+      <div class="eyebrow" data-anim style="--d:60">まとめ</div>
+      <h2 data-anim style="--d:160;margin-top:10px">明日から<span class="grad">やること。</span></h2>
+      <div class="pe gap-m" data-anim style="--d:340">
+        <div class="perow"><div class="lab"><span class="no">01</span></div><div class="ex">自店の顧客を<b>5つに分ける</b>（新規／育成中／主力／停滞／休眠）</div></div>
+        <div class="perow"><div class="lab"><span class="no">02</span></div><div class="ex">減っている顧客<b>20社をリスト化</b>し、理由を聞きに行く</div></div>
+        <div class="perow"><div class="lab"><span class="no">03</span></div><div class="ex">今月の<b>重点商品を1つ</b>決め、売場・POP・声かけ・告知を揃える</div></div>
+      </div>
+    </div>
+    <div class="foot"><span class="en">3 THINGS TOMORROW</span><span class="num">32</span></div>
+  </section>
+
+  <!-- 33 store priorities -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">まとめ</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:36px">店舗別の最優先。</h2>
+    <div class="storegrid gap-m" data-anim style="--d:320">
+      <div class="scard"><div class="sn">西区本店</div><div class="sc">A</div><div class="sd">大口依存を薄める。減った客の名前を出す</div></div>
+      <div class="scard"><div class="sn">港店</div><div class="sc">B・C</div><div class="sd">品目を広げる。離脱16社に連絡</div></div>
+      <div class="scard"><div class="sn">守山店</div><div class="sc">B</div><div class="sd">来ている客に「買われていない品目」を売る</div></div>
+      <div class="scard"><div class="sn">天白店</div><div class="sc">◎</div><div class="sd">やり方を言語化して他店に渡す</div></div>
+      <div class="scard"><div class="sn">一宮店</div><div class="sc">A</div><div class="sd">既存客の来店を回復させる</div></div>
+      <div class="scard"><div class="sn">半田店</div><div class="sc">A・C</div><div class="sd">売り方は正しい。客数だけを戻す</div></div>
+      <div class="scard"><div class="sn">東京足立店</div><div class="sc">A</div><div class="sd">店頭の客数回復。ECは横展開の教材</div></div>
+      <div class="scard"><div class="sn">福岡店</div><div class="sc">―</div><div class="sd">10月リニューアルで在庫を持つ</div></div>
+    </div>
+    <div class="lead gap-m" data-anim style="--d:520;font-size:16.5px">全店に共通するのは「客数が減っている」ことだけ。<b class="ink">そこから先の打ち手は、店ごとに全部違う。</b></div>
+    <div class="lead gap-s" data-anim style="--d:600;font-size:13.5px;color:#b3af9f">提出：　月　日　／　フォロー報告会：　月　日（各店3分）</div>
+    <div class="foot"><span class="en">PRIORITY BY STORE</span><span class="num">33</span></div>
+  </section>
+
+  <!-- 34 future initiatives -->
+  <section class="slide top">
+    <div class="eyebrow" data-anim style="--d:60">今後に向けて</div>
+    <h2 data-anim style="--d:160;margin-top:10px;font-size:38px">会社として、施策を展開します。</h2>
+    <div class="usegrid gap-m" data-anim style="--d:320">
+      <div class="ucard"><div class="utag">01</div><div class="ut">EC／モバイルオーダー</div><div class="ud">下地材から開始。店舗価格＋配送価格で合わせる</div></div>
+      <div class="ucard"><div class="utag">02</div><div class="ut">買取リユースを全店へ</div><div class="ud">差別化要素を全店展開。LINE窓口を集約</div></div>
+      <div class="ucard"><div class="utag">03</div><div class="ut">LINEミニアプリ開発</div><div class="ud">EC・買取・情報発信を1つの入口に</div></div>
+      <div class="ucard"><div class="utag">04</div><div class="ut">SNS広告の開始</div><div class="ud">エリア・業種を絞り、新規に届かせる</div></div>
+    </div>
+    <div class="lead gap-m" data-anim style="--d:520;font-size:17px">会社がつくるのは「仕組み」。<b class="ink">その仕組みに乗せる顧客をつくれるのは、店だけ。</b></div>
+    <div class="foot"><span class="en">WHAT'S NEXT</span><span class="num">34</span></div>
+  </section>
+
+  <!-- 35 CLOSE -->
+  <section class="slide">
+    <div style="position:absolute;right:-40px;top:-40px;width:360px;height:280px;border-radius:20px;overflow:hidden;opacity:.94;z-index:0;box-shadow:0 20px 50px rgba(20,20,15,.16)">
+      <img src="img/moriyama.jpg" style="width:100%;height:100%;object-fit:cover;filter:saturate(.85)">
+    </div>
+    <div class="group" style="position:relative;z-index:2">
+      <h1 data-anim style="--d:120;font-size:62px">店長は、<span class="grad">店舗の経営者</span>である。</h1>
+      <div class="lead" data-anim style="--d:360;margin-top:24px;font-size:22px">経営者の仕事は、お客様を増やし続ける仕組みをつくること。<br>ご清聴ありがとうございました。</div>
+    </div>
+    <div class="foot"><span class="en">THANK YOU</span><span class="en">YENYA MARKETING</span></div>
+  </section>
+
+</div></div>
+
+<button class="arrowbtn" id="prev">‹</button>
+<button class="arrowbtn" id="next">›</button>
+<div id="nav"></div>
+<div class="hint">← → / クリック / F 全画面</div>
+
+<script>
+const deck=document.getElementById('deck');
+const slides=[...document.querySelectorAll('.slide')];
+let i=0;
+function fit(){const s=Math.min(innerWidth/1300,innerHeight/740);deck.style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();
+const nav=document.getElementById('nav');
+slides.forEach((_,k)=>{const d=document.createElement('div');d.className='dot';d.onclick=()=>go(k);nav.appendChild(d);});
+const dots=[...nav.children];
+slides.forEach((s,k)=>{const nEl=s.querySelector('.num');if(nEl)nEl.textContent=String(k+1).padStart(2,'0');});
+function go(n){i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>s.classList.toggle('is-active',k===i));
+  dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+  document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
+}
+document.getElementById('next').onclick=()=>go(i+1);
+document.getElementById('prev').onclick=()=>go(i-1);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){go(i+1);e.preventDefault();}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){go(i-1);e.preventDefault();}
+  else if(e.key==='f'||e.key==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();}
+  else if(e.key==='Home')go(0);
+  else if(e.key==='End')go(slides.length-1);
+});
+let sx=0;addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)go(i+(dx<0?1:-1));},{passive:true});
+deck.addEventListener('click',e=>{if(e.target.closest('input,button'))return;const r=deck.getBoundingClientRect();go(i+((e.clientX-r.left)/r.width>0.5?1:-1));});
+go(0);
+</script>
+</body>
+</html>
